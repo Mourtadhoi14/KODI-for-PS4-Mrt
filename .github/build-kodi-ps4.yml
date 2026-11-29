@@ -1,0 +1,98 @@
+
+name: Build Kodi for PS4
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kodi-ps4-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compile Kodi PS4 PKG
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git \
+            curl \
+            tar \
+            clang \
+            cmake \
+            make \
+            build-essential \
+            binutils \
+            python3 \
+            pkg-config \
+            glslc \
+            libpcre2-dev
+
+      - name: Check build environment
+        run: |
+          set -eux
+          git --version
+          curl --version
+          clang --version
+          cmake --version
+          make --version
+          python3 --version
+          pkg-config --version
+          glslc --version
+          ar --version
+
+      - name: Build Kodi PS4
+        run: |
+          set -eux
+          bash ./build.sh --all --diag
+
+      - name: Generate SHA256 checksums
+        if: success()
+        run: |
+          set -eu
+          mkdir -p dist
+          find dist -maxdepth 1 -type f -name '*.pkg' \
+            -print0 | xargs -0 -r sha256sum \
+            > dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload Kodi PKG
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kodi-PS4-PKG
+          path: |
+            dist/*.pkg
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kodi-PS4-Build-Logs
+          path: |
+            *.log
+            logs/
+            build/*.log
+          if-no-files-found: warn
+          retention-days: 7
