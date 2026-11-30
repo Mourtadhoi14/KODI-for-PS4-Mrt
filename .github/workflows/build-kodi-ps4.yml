@@ -46,7 +46,8 @@ jobs:
             glslc \
             libpcre2-dev \
             liblzo2-dev \
-            libpng-dev
+            libpng-dev \
+            libgif-dev
 
       - name: Check build environment
         run: |
