@@ -45,7 +45,8 @@ jobs:
             pkg-config \
             glslc \
             libpcre2-dev \
-            liblzo2-dev
+            liblzo2-dev \
+            libpng-dev
 
       - name: Check build environment
         run: |
