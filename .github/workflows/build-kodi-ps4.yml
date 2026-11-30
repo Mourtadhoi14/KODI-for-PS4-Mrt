@@ -44,7 +44,8 @@ jobs:
             python3 \
             pkg-config \
             glslc \
-            libpcre2-dev
+            libpcre2-dev \
+            liblzo2-dev
 
       - name: Check build environment
         run: |
@@ -70,12 +71,6 @@ jobs:
           mkdir -p "$HOME/kodi-build-deps"
           mkdir -p /tmp/kodi-deps-ps4
           mkdir -p /tmp/kodi-ps4/opengnm
-
-          echo "Build directories:"
-          ls -ld \
-            "$HOME/kodi-build-deps" \
-            /tmp/kodi-deps-ps4 \
-            /tmp/kodi-ps4/opengnm
 
       - name: Build Kodi PS4
         run: |
