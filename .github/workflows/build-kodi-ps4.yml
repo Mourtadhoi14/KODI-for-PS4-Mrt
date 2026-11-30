@@ -59,6 +59,14 @@ jobs:
           glslc --version
           ar --version
 
+      - name: Configure Git identity
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "github-actions@github.com"
+
+          echo "Git identity configured:"
+          git config --global --list
+
       - name: Build Kodi PS4
         run: |
           set -eux
@@ -69,9 +77,11 @@ jobs:
         run: |
           set -eu
           mkdir -p dist
+
           find dist -maxdepth 1 -type f -name '*.pkg' \
             -print0 | xargs -0 -r sha256sum \
             > dist/SHA256SUMS.txt
+
           cat dist/SHA256SUMS.txt
 
       - name: Upload Kodi PKG
