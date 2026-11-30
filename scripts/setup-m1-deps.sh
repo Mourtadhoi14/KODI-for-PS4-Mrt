@@ -2,12 +2,13 @@
 # --------------------------------------------------------------------------
 # 4. FreeType for the PS4 target
 # --------------------------------------------------------------------------
-# The SDK ships FreeType 2.5 headers, which are too old for the Kodi guilib.
-# Build FreeType as a static library for the PS4.
+# The SDK ships old FreeType headers. Build a recent static version
+# for the PS4 target.
 #
-# The cross-toolchain injects PS4 libraries into executable link tests.
-# FreeType itself is static, so use STATIC_LIBRARY for CMake try_compile:
-# this checks compilation without prematurely linking an executable.
+# IMPORTANT:
+# The OpenOrbis toolchain injects PS4 libraries into executable link tests.
+# During CMake compiler detection, some target libraries may not exist yet.
+# STATIC_LIBRARY avoids linking an executable during try_compile.
 
 if [[ $FORCE -eq 1 || ! -f "$DEPS_PS4/lib/libfreetype.a" ]]; then
   log "building FreeType $FREETYPE_VERSION for PS4 -> $DEPS_PS4"
@@ -60,5 +61,6 @@ else
   ok "FreeType present ($DEPS_PS4/lib/libfreetype.a)"
 fi
 
-# The SDK FreeType headers are older than what Kodi needs.
+# Remove old SDK FreeType headers to prevent them from overriding
+# the newly installed FreeType headers.
 rm -rf "$STAGE_SDK/freetype" "$STAGE_SDK/ft2build.h"
