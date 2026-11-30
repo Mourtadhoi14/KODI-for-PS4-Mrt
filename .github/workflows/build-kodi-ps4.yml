@@ -64,8 +64,18 @@ jobs:
           git config --global user.name "GitHub Actions"
           git config --global user.email "github-actions@github.com"
 
-          echo "Git identity configured:"
-          git config --global --list
+      - name: Prepare build directories
+        run: |
+          set -eux
+          mkdir -p "$HOME/kodi-build-deps"
+          mkdir -p /tmp/kodi-deps-ps4
+          mkdir -p /tmp/kodi-ps4/opengnm
+
+          echo "Build directories:"
+          ls -ld \
+            "$HOME/kodi-build-deps" \
+            /tmp/kodi-deps-ps4 \
+            /tmp/kodi-ps4/opengnm
 
       - name: Build Kodi PS4
         run: |
