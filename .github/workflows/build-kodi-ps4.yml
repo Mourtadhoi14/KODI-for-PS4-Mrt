@@ -47,7 +47,8 @@ jobs:
             libpcre2-dev \
             liblzo2-dev \
             libpng-dev \
-            libgif-dev
+            libgif-dev \
+            libjpeg-dev
 
       - name: Check build environment
         run: |
@@ -73,6 +74,12 @@ jobs:
           mkdir -p "$HOME/kodi-build-deps"
           mkdir -p /tmp/kodi-deps-ps4
           mkdir -p /tmp/kodi-ps4/opengnm
+
+      - name: Verify image libraries
+        run: |
+          set -eux
+          test -f /usr/include/jpeglib.h
+          ldconfig -p | grep -E 'libjpeg|libpng|libgif|liblzo2'
 
       - name: Build Kodi PS4
         run: |
